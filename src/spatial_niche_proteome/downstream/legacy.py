@@ -22,8 +22,8 @@ import xgboost as xgb
 
 warnings.filterwarnings("ignore")
 sys.path.insert(0, str(Path(__file__).parent))
-import config
-from data_loader import (
+import spatial_niche_proteome.config as config
+from spatial_niche_proteome.data.loader import (
     load_tcga_clinical, load_cptac_clinical, load_features,
     merge_features_clinical, discover_mutation_tasks,
 )

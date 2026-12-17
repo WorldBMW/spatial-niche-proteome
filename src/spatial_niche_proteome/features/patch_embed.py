@@ -20,14 +20,14 @@ import torch.nn as nn
 import torchvision.transforms as T
 
 sys.path.insert(0, str(Path(__file__).parent))
-import config
-from case_id import resolve_case_id
+import spatial_niche_proteome.config as config
+from spatial_niche_proteome.case_id import resolve_case_id
 
 
 # ==============================================================
 # 本地权重目录（项目内 data/weights/）
 # ==============================================================
-LOCAL_WEIGHTS = Path(__file__).parent.parent / "data" / "weights"
+LOCAL_WEIGHTS = Path(__file__).resolve().parents[3] / "data" / "weights"  # features/patch_embed.py -> root
 
 
 def _local_timm_weight(timm_name: str) -> Path | None:

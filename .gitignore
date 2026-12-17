@@ -74,7 +74,17 @@ __pycache__/
 .ipynb_checkpoints/
 *.egg-info/
 .venv/
+.venv_a5/
 venv/
+
+# ---- Deployment credentials (NEVER commit: plaintext server password) ----
+deploy/
+
+# ---- Local scratch outputs ----
+*.out
+demo_out/
+_monitor.log
+_rerun_progress.log
 
 # ---- Logs & temp ----
 logs/

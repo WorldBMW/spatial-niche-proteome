@@ -36,7 +36,7 @@ from sklearn.neighbors import NearestNeighbors
 
 # case_id 解析 (同项目内复用)
 sys.path.insert(0, str(Path(__file__).parent))
-from case_id import resolve_case_id  # noqa: E402
+from spatial_niche_proteome.case_id import resolve_case_id  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # 日志 & 常量
@@ -656,7 +656,7 @@ def main() -> None:
 
     # --- resolve paths ---
     script_dir = Path(__file__).resolve().parent
-    project_root = script_dir.parent
+    project_root = script_dir.parents[3]  # features/fm_insight.py -> root
     data_proc = project_root / "data" / "processed"
     data_raw = project_root / "data" / "raw"
 

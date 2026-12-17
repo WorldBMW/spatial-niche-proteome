@@ -15,8 +15,8 @@ from tqdm import tqdm
 from sklearn.cluster import KMeans
 
 sys.path.insert(0, str(Path(__file__).parent))
-import config
-from case_id import is_uuid
+import spatial_niche_proteome.config as config
+from spatial_niche_proteome.case_id import is_uuid
 
 
 def fit_global_kmeans(embed_dir: Path, n_clusters: int,

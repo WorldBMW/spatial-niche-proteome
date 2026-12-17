@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-import config
+import spatial_niche_proteome.config as config
 
 
 def load_backbone_results(backbone: str) -> pd.DataFrame | None:

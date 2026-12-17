@@ -10,7 +10,7 @@ from pathlib import Path
 # ==============================================================
 # 基础路径
 # ==============================================================
-ROOT = Path(__file__).parent.parent.resolve()
+ROOT = Path(__file__).resolve().parents[2]  # .../src/spatial_niche_proteome/config.py -> project root
 SRC_EXP1 = ROOT.parent / "experiment1"
 SRC_CANVAS = SRC_EXP1 / "archive_plan1_canvas"
 

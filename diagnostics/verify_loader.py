@@ -1,6 +1,6 @@
 """验证 robust loader"""
 import sys; sys.path.insert(0,'src')
-from downstream_omics import load_cptac_omics, robust_read_csv
+from spatial_niche_proteome.downstream.omics import load_cptac_omics, robust_read_csv
 import pandas as pd, numpy as np
 
 # 单独测 lusc_prot

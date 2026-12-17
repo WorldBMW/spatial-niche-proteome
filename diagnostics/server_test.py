@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 os.chdir(os.path.dirname(__file__))
 
 # 只 import 确定存在的函数
-from downstream_omics import load_cptac_omics
+from spatial_niche_proteome.downstream.omics import load_cptac_omics
 import pandas as pd
 import numpy as np
 

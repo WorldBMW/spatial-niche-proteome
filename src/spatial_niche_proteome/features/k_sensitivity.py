@@ -21,10 +21,10 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-import config
+import spatial_niche_proteome.config as config
 from sklearn.cluster import KMeans
 
-from downstream_omics import (SEED, aggregate_feature_importance,
+from spatial_niche_proteome.downstream.omics import (SEED, aggregate_feature_importance,
                               build_morphology_matrix, load_cptac_omics,
                               run_modality, unify_patient_ids)
 

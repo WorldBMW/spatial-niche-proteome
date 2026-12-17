@@ -23,7 +23,7 @@ import pandas as pd
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).parent))
-import config
+import spatial_niche_proteome.config as config
 
 N_NICHES = config.N_NICHES
 

@@ -1,0 +1,24 @@
+# large / regenerable / sensitive — do not bake into the image
+data/raw/**/*.svs
+data/raw/TCGA/
+results_vitl14_jbi_r4st_abundance*/
+results_vitl14_jbi_r4st_local/
+results_vitl14_jbi_r4st_local_stale_20261204/
+results_vitl14_jbi_r5_*/
+results_vitl14_jbi_r6_authoritative/
+results/expand/
+results/covsub_pda/
+results/ksens_ucec/
+results/bootstrap/
+results/spikein*/
+**/.git
+**/__pycache__
+**/*.pyc
+.venv*/
+*.egg-info
+deploy/id_deploy*
+deploy/deploy_config.json
+code_snapshot.tar.gz
+demo_out/
+_smoke_*/
+*.log

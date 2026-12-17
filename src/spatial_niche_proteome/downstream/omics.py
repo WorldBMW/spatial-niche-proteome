@@ -39,7 +39,7 @@ from scipy.stats import pearsonr
 
 warnings.filterwarnings("ignore")
 sys.path.insert(0, str(Path(__file__).parent))
-import config
+import spatial_niche_proteome.config as config
 
 SEED = config.SEED if hasattr(config, "SEED") else 2026
 N_SEEDS = 3
@@ -327,11 +327,18 @@ def build_covariates(clinical_df: pd.DataFrame,
 
     print(f"[covariates] clinical 覆盖 {len(common)}/{len(case_ids)} case_id")
 
+    def _to_float_robust(s: pd.Series) -> pd.Series:
+        """健壮数值解析: 处理隐私顶码字符串如 '>=90' / '<40' / '90+' / 'not reported'.
+        提取前导数字, 无法解析的置 NaN, 避免 .astype(float) 直接崩溃."""
+        s = s.astype(str).str.strip()
+        nums = s.str.extract(r"([0-9]*\.?[0-9]+)")[0]
+        return pd.to_numeric(nums, errors="coerce")
+
     # age
     for col_cand in ["age", "Age"]:
         if col_cand in c.columns:
             out["age"] = np.nan
-            out.loc[common, "age"] = c.loc[common, col_cand].astype(float)
+            out.loc[common, "age"] = _to_float_robust(c.loc[common, col_cand]).values
             break
 
     # sex
@@ -356,14 +363,17 @@ def build_covariates(clinical_df: pd.DataFrame,
     for col_cand in ["number_of_pack_years_smoked", "pack_years_smoked", "pack_years"]:
         if col_cand in c.columns:
             out["pack"] = np.nan
-            out.loc[common, "pack"] = c.loc[common, col_cand].astype(float)
+            out.loc[common, "pack"] = _to_float_robust(c.loc[common, col_cand]).values
             break
 
-    print(f"[covariates] 可用协变量: {list(out.columns)}, 非空率: "
-          f"{out.notna().mean().round(3).to_dict()}")
+    # 覆盖率必须在"有临床的样本"上算: features 侧 203 例里有 31 例无蛋白组,
+    # 若拿全 203 例做分母, age/sex 非空率被压到 0.847, 触发下面的 <95% 丢弃,
+    # 协变量层静默失效 (2026-12-04 修: 原口径使 frozen_cov 与 frozen_nocov 逐位相同)
+    cov_rate = out.loc[common].notna().mean().round(3).to_dict()
+    print(f"[covariates] 可用协变量: {list(out.columns)}, 在 {len(common)} 例有临床样本上的非空率: {cov_rate}")
     # 丢弃非空率 <95% 的协变量列 (全空/高缺失列会让 residualize 的逐行 NaN mask
     # 把所有样本排除, 导致残差化静默失效 — 2026-10-16 修复)
-    keep = [c2 for c2 in out.columns if out[c2].notna().mean() >= 0.95]
+    keep = [c2 for c2 in out.columns if out.loc[common, c2].notna().mean() >= 0.95]
     dropped = [c2 for c2 in out.columns if c2 not in keep]
     if dropped:
         print(f"[covariates] 丢弃高缺失列 (非空率<95%): {dropped}")
@@ -1038,8 +1048,8 @@ def main():
                     help="CPTAC omics 目录 (默认 data/raw/CPTAC/omics)")
     ap.add_argument("--mock", action="store_true",
                     help="用合成特征矩阵跑 sanity check (CPU 友好, 不跑真实嵌入)")
-    ap.add_argument("--cohort", choices=["ALL", "LUAD", "LUSC", "UCEC", "GBM"], default="ALL",
-                    help="分层分析 (默认 ALL)")
+    ap.add_argument("--cohort", choices=["ALL", "LUAD", "LUSC", "PDA", "UCEC", "GBM"], default="ALL",
+                    help="分层分析 (默认 ALL). KIRC/HNSC 走 downstream_tcga.py")
     ap.add_argument("--targets-top-k", type=int, default=2000,
                     help="每个模态跑 top k 高方差 target (默认 2000)")
     ap.add_argument("--seeds", type=int, default=N_SEEDS, help="CV 随机种子数")
@@ -1059,6 +1069,9 @@ def main():
     ap.add_argument("--shuffle-trans", action="store_true",
                     help="消融实验: 把 trans 矩阵替换为 abund_k*abund_l (空间独立性零假设)")
     ap.add_argument("--out-dir", type=str, default=None)
+    ap.add_argument("--cov-file", type=str, default=None,
+                    help="外部协变量 CSV (首列 case_id, 其余列数值). "
+                         "可在路径后用 : 指定列名(逗号分隔), 如 path.csv:tumor_purity,immune_score")
     args = ap.parse_args()
 
     print(f"\n{'='*70}\n[downstream_omics] features={args.features} cohort={args.cohort} seed={SEED}\n{'='*70}")
@@ -1098,12 +1111,34 @@ def main():
         cov = cov.join(sub, how="left")
         print(f"[covariates] subtype (LUAD=0/LUSC=1) 加入协变量: 非空 {int(cov['subtype'].notna().sum())}/{len(cov)}")
 
+    # 4c. 外部协变量文件 (e.g. ESTIMATE tumor purity): --cov-file path.csv[:col1,col2]
+    if getattr(args, "cov_file", None):
+        spec = args.cov_file
+        # 列分隔符取最后一个 ":" 且其后不含路径分隔符 (避开 Windows 盘符 "f:")
+        idx = spec.rfind(":")
+        if idx > 1 and "\\" not in spec[idx:] and "/" not in spec[idx:]:
+            path_part, cols_part = spec[:idx], spec[idx + 1:]
+        else:
+            path_part, cols_part = spec, ""
+        cov_ext = pd.read_csv(path_part)
+        id_col = cov_ext.columns[0]
+        cov_ext[id_col] = cov_ext[id_col].astype(str).str.strip()
+        cov_ext = cov_ext.drop_duplicates(subset=[id_col]).set_index(id_col)
+        sel = [c.strip() for c in cols_part.split(",") if c.strip()] if cols_part \
+            else [c for c in cov_ext.columns if c != id_col]
+        sel = [c for c in sel if c in cov_ext.columns]
+        cov_ext = cov_ext[sel].apply(pd.to_numeric, errors="coerce")
+        cov = cov if cov is not None else pd.DataFrame(index=case_ids)
+        cov = cov.join(cov_ext, how="left")
+        matched = int(cov.index.isin(cov_ext.index).sum())
+        print(f"[cov-file] {path_part}: 载入列 {sel}, case_id 匹配 {matched}/{len(cov)}")
+
     # 注: 协变量残差化不再在全集上做 —— 已在 evaluate_enet_nested 外层 fold 内完成 (防泄露)
 
     # 6. 逐模态跑
     out_dir = Path(args.out_dir) if args.out_dir else \
         (config.RESULTS / "omics" if hasattr(config, "RESULTS")
-         else Path(__file__).parent.parent / "results" / "omics")
+         else Path(__file__).resolve().parents[3] / "results" / "omics")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # case_id -> 特征矩阵行号 的映射 (X_all 与 feat_df 顺序一致)

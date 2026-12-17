@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from downstream_omics import (SEED, aggregate_feature_importance,
+from spatial_niche_proteome.downstream.omics import (SEED, aggregate_feature_importance,
                               build_morphology_matrix, run_modality)
 
 
