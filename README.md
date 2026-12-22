@@ -1,5 +1,15 @@
 # spatial-niche-proteome
 
+> **Release status — v1.1.0 (2026-12-23).** The manuscript has been revised substantially since v1.0.0.
+> Current numbers, definitions and the file-to-section map are in
+> [`release/v1.1.0/MANIFEST.md`](release/v1.1.0/MANIFEST.md); the authoritative result tables are in
+> `release/v1.1.0/`. Where this README's legacy summary below disagrees with the MANIFEST or with the
+> manuscript, the MANIFEST and the manuscript govern. In particular, the per-axis counts in the table
+> further down are v1.0.0-era; the current manuscript reports NSCLC 239→37→34 nominal hits, calibrated
+> hits 0/0/0 with zero overlap with the nominal lists, and per-target null-rejection fractions of 13.03%
+> (no covariates), 0.26% (age/sex) and 0.27% (subtype) rather than a single patient-shuffle count.
+> Paths such as `src/downstream_omics.py` predate the package refactor (see `src/spatial_niche_proteome/`).
+
 **An auditable stress-test framework for pipelines that link pathology foundation-model features to bulk omics — instantiated on DINOv2 whole-slide morphology ↔ CPTAC proteomics.**
 
 The object of this repository is the **association pipeline**, not the encoder. Self-supervised histology encoders (DINOv2, UNI, CONCH) are already published and already robustness-checked; what is not routine is auditing the downstream step that turns 230 morphology features into a list of "significant" proteins. This repository ships that audit as executable code: **five pre-specified orthogonal configuration axes + two null controls + a six-mode silent-failure taxonomy + five machine-executable reporting rules (R1–R5)**. Each axis is a mechanical re-run of a configuration the pipeline already exposes as a command-line switch, so the cost of the audit is a fixed multiplier of the compute you already spend.

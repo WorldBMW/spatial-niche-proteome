@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite both the software archive and the accompanying manuscript."
-title: "A quantitative audit of compositional confounding, preprocessing fragility and silent failures in morphology–molecule associations, built on a five-axis stress-testing protocol across four CPTAC cancer cohorts"
+title: "Five pre-specified criteria with permutation calibration for judging whether a morphology-molecule hit list is credible: empirical evidence from four CPTAC cohorts"
 type: software
-version: 1.0.0
-date-released: 2026-11-26
+version: 1.1.0
+date-released: 2026-12-23
 license: MIT
 repository-code: "https://github.com/WorldBMW/spatial-niche-proteome"
 identifiers:
@@ -12,9 +12,11 @@ identifiers:
 abstract: >-
   Executable five-axis audit protocol for pathology foundation-model to bulk-omics
   association pipelines: pooled out-of-fold inference (A1), a covariate ladder (A2),
-  dictionary-source and feature-type preprocessing dependence (A3/A4), and double null
-  controls (A5). Includes the six-mode silent-failure assertion suite, the synthetic
-  spike-in generator and runner, and the multi-section Visium spatial validation scripts.
+  dictionary-source and feature-type preprocessing dependence (A3/A4), and dual null
+  controls (A5), with six reproducibility checkpoints (F1-F6). Release v1.1.0 adds the
+  target-order-aligned permutation calibration (calib_fixed_v2), the PDA n>=30 target-domain
+  BH sensitivity (pda_bh_valid_v3), the pooling-arm counterpart of the PDA ladder, and the
+  two-cohort Visium spatial check of SLPI (GSE189487, GSE273378).
 authors:
   - family-names: Bai
     given-names: Mingwei
@@ -54,3 +56,7 @@ preferred-citation:
       given-names: Yanqi
   journal: "Briefings in Bioinformatics"
   note: "Under review. Software archive: https://doi.org/10.5281/zenodo.24549953"
+notes: >-
+  v1.1.0 is deposited as a new version of the v1.0.0 record; replace the DOI above with the
+  v1.1.0 version DOI once the deposition is published. See release/v1.1.0/MANIFEST.md for the
+  mapping between result files and manuscript sections.

@@ -1,0 +1,5 @@
+run,source,rows,eligible_targets,orig_hits_2000,orig_hits_among_eligible,valid_universe_hits
+all139_nocov,results\expand\pda\full_nocov\PDA_proteomics_results.csv,2000,1619,66,65,71
+pda73_nocov,results\covsub_pda\lvl2_full_nocov\PDA_proteomics_results.csv,2000,1409,8,7,8
+pda73_compcov,results\covsub_pda\lvl3_full_compcov\PDA_proteomics_results.csv,2000,1409,0,0,0
+pda73_onlytrans,results\covsub_pda\lvl2_only-trans_nocov\PDA_proteomics_results.csv,2000,1409,20,18,22
